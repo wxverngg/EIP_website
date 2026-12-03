@@ -92,7 +92,7 @@ function ArticleViewContent({
       name: "EIP & Associates",
       logo: {
         "@type": "ImageObject",
-        url: `${siteUrl}/images/logo/eip-black.png`,
+        url: `${siteUrl}/images/logo/eip-black-v2.png`,
       },
     },
     mainEntityOfPage: {

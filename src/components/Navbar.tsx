@@ -42,7 +42,7 @@ export function Navbar() {
         >
           <div className="relative h-11 w-36 sm:h-12 sm:w-44 transition-all duration-300">
             <Image
-              src="/images/logo/eip-white.png"
+              src="/images/logo/eip-white-v2.png"
               alt="EIP & Associates Legal Firm Logo"
               fill
               className="object-contain filter drop-shadow-md"

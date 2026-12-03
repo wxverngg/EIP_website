@@ -245,7 +245,7 @@ export default function ContactPage() {
       {
         "@type": "LegalService",
         name: "EIP & Associates",
-        image: "https://eippanamalawyers.net/images/logo/eip-black.png",
+        image: "https://eippanamalawyers.net/images/logo/eip-black-v2.png",
         telephone: "+507 6725-6030",
         email: "info@eippanamalawyers.net",
         address: {

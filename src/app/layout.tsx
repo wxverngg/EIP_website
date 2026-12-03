@@ -62,7 +62,7 @@ export const metadata: Metadata = {
     siteName: "EIP & Associates",
     images: [
       {
-        url: "/images/logo/og-image.png",
+        url: "/images/logo/og-image-v2.png",
         width: 1200,
         height: 630,
         alt: "EIP & Associates Law Firm Panama",
@@ -76,7 +76,7 @@ export const metadata: Metadata = {
     title: "EIP & Associates | Panama Law Firm",
     description:
       "Residency programs, immigration, work permits and corporate legal services in Panama.",
-    images: ["/images/logo/og-image.png"],
+    images: ["/images/logo/og-image-v2.png"],
   },
   robots: {
     index: true,
@@ -104,7 +104,7 @@ export default function RootLayout({
     "@context": "https://schema.org",
     "@type": "LegalService",
     name: "EIP & Associates",
-    image: "https://eippanamalawyers.net/images/logo/eip-black.png",
+    image: "https://eippanamalawyers.net/images/logo/eip-black-v2.png",
     url: "https://eippanamalawyers.net",
     telephone: "+507 6725-6030",
     email: "info@eippanamalawyers.net",
@@ -138,8 +138,8 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        <link rel="icon" href="/images/logo/icon-192.png" type="image/png" sizes="192x192" />
-        <link rel="apple-touch-icon" href="/images/logo/icon-192.png" />
+        <link rel="icon" href="/images/logo/icon-192-v2.png" type="image/png" sizes="192x192" />
+        <link rel="apple-touch-icon" href="/images/logo/icon-192-v2.png" />
       </head>
       <body className="antialiased bg-[#0D0D0D] text-[#F5F5F5] selection:bg-[#C8A04A] selection:text-[#0D0D0D]">
         <LanguageProvider>

@@ -37,7 +37,7 @@ export function Footer() {
             <Link href="#hero" className="inline-block focus:outline-none">
               <div className="relative h-12 w-44">
                 <Image
-                  src="/images/logo/eip-white.png"
+                  src="/images/logo/eip-white-v2.png"
                   alt="Logo Firma Legal EIP & Associates"
                   fill
                   className="object-contain"

@@ -64,13 +64,14 @@ const nextConfig: NextConfig = {
       // se manejan exclusivamente en src/middleware.ts para evitar duplicación.
       // Aquí solo se definen cabeceras de caché para assets estáticos.
 
-      // Cabeceras de caché agresivas para assets estáticos
+      // Caché de 1 día (sin "immutable"): los archivos de /images y /videos no llevan hash,
+      // así que un caché inmutable de 1 año impediría ver cambios (p. ej. el logo).
       {
         source: "/images/(.*)",
         headers: [
           {
             key: "Cache-Control",
-            value: "public, max-age=31536000, immutable",
+            value: "public, max-age=86400, stale-while-revalidate=604800",
           },
         ],
       },
@@ -79,7 +80,7 @@ const nextConfig: NextConfig = {
         headers: [
           {
             key: "Cache-Control",
-            value: "public, max-age=31536000, immutable",
+            value: "public, max-age=86400, stale-while-revalidate=604800",
           },
         ],
       },
