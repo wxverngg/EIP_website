@@ -1,5 +1,8 @@
 import { supabase } from "@/lib/supabase";
 
+/** Única fuente de noticias publicada en el sitio (Soro AI fue descartado). */
+const NEWS_SOURCE = "Instagram";
+
 export interface ArticleContentBlock {
   type: "paragraph" | "heading2" | "heading3" | "quote" | "callout" | "list" | "image";
   content?: string;
@@ -177,6 +180,7 @@ export async function getHomeNewsFromSupabase(): Promise<Article[]> {
       .from("news")
       .select("*")
       .eq("status", "published")
+      .eq("source", NEWS_SOURCE)
       .order("published_at", { ascending: false })
       .limit(4);
 
@@ -200,6 +204,7 @@ export async function getAllArticlesFromSupabase(): Promise<Article[]> {
       .from("news")
       .select("*")
       .eq("status", "published")
+      .eq("source", NEWS_SOURCE)
       .order("published_at", { ascending: false });
 
     if (!error && data && data.length > 0) {
@@ -222,6 +227,7 @@ export async function getArticleBySlugFromSupabase(slug: string): Promise<Articl
       .from("news")
       .select("*")
       .eq("slug", slug)
+      .eq("source", NEWS_SOURCE)
       .single();
 
     if (!error && data) {
