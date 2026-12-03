@@ -73,9 +73,13 @@ export default function ContactPage() {
             "expired-callback": () => {
               setTurnstileToken("");
             },
+            "error-callback": (code: string) => {
+              console.error("[Turnstile] Error del widget:", code);
+              setTurnstileToken("");
+            },
           });
-        } catch (e) {
-          // El contenedor podría no estar listo aún
+        } catch (renderErr) {
+          console.error("[Turnstile] No se pudo renderizar el widget:", renderErr);
         }
       }
     };
@@ -159,6 +163,15 @@ export default function ContactPage() {
       return;
     }
 
+    if (!turnstileToken) {
+      setErrorMessage(
+        language === "ES"
+          ? "Estamos completando la verificación de seguridad. Espere unos segundos y vuelva a enviar."
+          : "We are completing the security check. Please wait a few seconds and submit again."
+      );
+      return;
+    }
+
     setIsSubmitting(true);
 
     const finalSubject = isOtherSubject
@@ -210,17 +223,20 @@ export default function ContactPage() {
         website: "",
       });
 
-      // Resetear Turnstile si existe
-      if ((window as any).turnstile) {
-        try {
-          (window as any).turnstile.reset("#turnstile-container");
-        } catch (e) {}
-      }
-
       setShowSuccessModal(true);
     } catch (err: any) {
       setErrorMessage(err.message || (language === "ES" ? "Ocurrió un error inesperado. Por favor intente más tarde." : "An unexpected error occurred. Please try again later."));
     } finally {
+      // Los tokens de Turnstile son de un solo uso: el servidor ya lo consumió (éxito o error),
+      // así que siempre se solicita uno nuevo para el siguiente envío.
+      setTurnstileToken("");
+      if ((window as any).turnstile) {
+        try {
+          (window as any).turnstile.reset("#turnstile-container");
+        } catch (resetErr) {
+          console.error("[Turnstile] No se pudo reiniciar el widget:", resetErr);
+        }
+      }
       setIsSubmitting(false);
     }
   };

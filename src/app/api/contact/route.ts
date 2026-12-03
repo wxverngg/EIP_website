@@ -22,7 +22,7 @@ function sanitizeInput(text: string): string {
 
 // ─── Verificación de Cloudflare Turnstile ────────────────────────
 async function verifyTurnstileToken(token: string, remoteIp: string): Promise<boolean> {
-  const secretKey = process.env.TURNSTILE_SECRET_KEY;
+  const secretKey = process.env.TURNSTILE_SECRET_KEY?.trim();
   if (!secretKey || secretKey.startsWith("1x00") || secretKey === "dummy") {
     console.warn("[Turnstile] Clave de prueba detectada. Omitiendo verificación remota en desarrollo.");
     return true;
@@ -42,6 +42,10 @@ async function verifyTurnstileToken(token: string, remoteIp: string): Promise<bo
     });
 
     const data = await res.json();
+    if (!data.success) {
+      // p. ej. "timeout-or-duplicate" (token reutilizado/expirado), "invalid-input-secret" (clave secreta errónea)
+      console.error("[Turnstile] Token rechazado por Cloudflare:", data["error-codes"], "hostname:", data.hostname);
+    }
     return Boolean(data.success);
   } catch (error) {
     console.error("[Turnstile] Error en la verificación server-side:", error);
@@ -255,7 +259,7 @@ export async function POST(request: NextRequest) {
 
     // 2. Verificación Cloudflare Turnstile
     const clientIp = request.headers.get("cf-connecting-ip") || request.headers.get("x-real-ip") || "unknown";
-    const secretKey = process.env.TURNSTILE_SECRET_KEY;
+    const secretKey = process.env.TURNSTILE_SECRET_KEY?.trim();
     const isDummySecret = !secretKey || secretKey.startsWith("1x00") || secretKey === "dummy";
 
     if (!turnstileToken && !isDummySecret) {
