@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { checkBotId } from "botid/server";
 import nodemailer from "nodemailer";
 import { getSupabaseAdmin } from "@/lib/supabase";
 
@@ -18,44 +19,6 @@ function sanitizeInput(text: string): string {
     .replace(/<[^>]*>?/gm, "") // Strip HTML tags
     .replace(/[\r\n]+/g, "\n") // Normalizar saltos de línea
     .trim();
-}
-
-// ─── Verificación de Cloudflare Turnstile ────────────────────────
-async function verifyTurnstileToken(token: string, remoteIp: string): Promise<boolean> {
-  const secretKey = process.env.TURNSTILE_SECRET_KEY?.trim();
-  if (!secretKey || secretKey.startsWith("1x00") || secretKey === "dummy") {
-    console.warn("[Turnstile] Clave de prueba detectada. Omitiendo verificación remota en desarrollo.");
-    return true;
-  }
-
-  try {
-    const formData = new URLSearchParams();
-    formData.append("secret", secretKey);
-    formData.append("response", token);
-    if (remoteIp && remoteIp !== "unknown") {
-      formData.append("remoteip", remoteIp);
-    }
-
-    const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-      method: "POST",
-      body: formData,
-    });
-
-    const data = await res.json();
-    if (!data.success) {
-      // p. ej. "timeout-or-duplicate" (token reutilizado/expirado), "invalid-input-secret" (clave secreta errónea)
-      console.error("[Turnstile] Token rechazado por Cloudflare:", data["error-codes"], "hostname:", data.hostname);
-    }
-    return Boolean(data.success);
-  } catch (error) {
-    console.error("[Turnstile] Error en la verificación server-side:", error);
-    // Fail-closed en producción para prevenir bypass; fail-open solo en desarrollo
-    const isDev = process.env.NODE_ENV === "development";
-    if (!isDev) {
-      console.error("[Turnstile] Verificación falló en producción. Rechazando solicitud.");
-    }
-    return isDev;
-  }
 }
 
 // ─── Plantilla HTML: Correo Notificación para EIP ──────────────────
@@ -244,7 +207,6 @@ export async function POST(request: NextRequest) {
       subject,
       message,
       privacyPolicy,
-      turnstileToken,
       website, // Honeypot
     } = body;
 
@@ -257,33 +219,18 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    // 2. Verificación Cloudflare Turnstile
-    const clientIp = request.headers.get("cf-connecting-ip") || request.headers.get("x-real-ip") || "unknown";
-    const secretKey = process.env.TURNSTILE_SECRET_KEY?.trim();
-    const isDummySecret = !secretKey || secretKey.startsWith("1x00") || secretKey === "dummy";
-
-    if (!turnstileToken && !isDummySecret) {
+    // 2. Verificación anti-bots con Vercel BotID (fail-closed: si no hay verificación válida, se rechaza)
+    const botVerification = await checkBotId();
+    if (botVerification.isBot) {
+      console.warn("[BotID] Solicitud de contacto bloqueada: clasificada como bot.");
       return NextResponse.json(
         {
           success: false,
-          error: "Verificación de seguridad requerida. Por favor complete el CAPTCHA e inténtelo de nuevo.",
-          error_en: "Security verification required. Please complete the CAPTCHA and try again.",
+          error: "No pudimos verificar su solicitud. Recargue la página e inténtelo de nuevo, o contáctenos por WhatsApp.",
+          error_en: "We could not verify your request. Please reload the page and try again, or contact us via WhatsApp.",
         },
-        { status: 400 }
+        { status: 403 }
       );
-    }
-
-    if (turnstileToken && !isDummySecret) {
-      const isValidTurnstile = await verifyTurnstileToken(turnstileToken, clientIp);
-      if (!isValidTurnstile) {
-        return NextResponse.json(
-          {
-            success: false,
-            error: "La verificación de seguridad de Cloudflare ha fallado. Por favor, inténtelo de nuevo.",
-          },
-          { status: 400 }
-        );
-      }
     }
 
     // 3. Validaciones de Servidor

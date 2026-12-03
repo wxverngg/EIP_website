@@ -429,7 +429,7 @@ export const TRANSLATIONS = {
         {
           title: "5. Medidas de Seguridad Tecnológica",
           content:
-            "Implementamos cifrado SSL/TLS de grado bancario para la transmisión de datos, protección por servidor seguro SMTP, filtrado de seguridad con Cloudflare y almacenamiento en bases de datos con políticas de seguridad RLS de acceso restringido.",
+            "Implementamos cifrado SSL/TLS de grado bancario para la transmisión de datos, protección por servidor seguro SMTP, filtrado anti-bots de Vercel y almacenamiento en bases de datos con políticas de seguridad RLS de acceso restringido.",
         },
         {
           title: "6. Derechos ARCO (Acceso, Rectificación, Cancelación y Oposición)",
@@ -448,7 +448,7 @@ export const TRANSLATIONS = {
         {
           title: "8. Otros Proveedores Tecnológicos",
           content:
-            "Para operar el sitio utilizamos los siguientes proveedores, que procesan datos solo en la medida necesaria para prestar su servicio: Vercel (alojamiento del sitio), Supabase (base de datos), Cloudflare Turnstile (verificación anti-spam del formulario de contacto), nuestro servidor de correo SMTP (envío de las consultas recibidas) y la API de Instagram de Meta (publicaciones públicas de la cuenta de EIP & Associates mostradas en Noticias). Este sitio no utiliza cookies publicitarias ni vende datos personales.",
+            "Para operar el sitio utilizamos los siguientes proveedores, que procesan datos solo en la medida necesaria para prestar su servicio: Vercel (alojamiento del sitio), Supabase (base de datos), Vercel BotID (verificación anti-spam del formulario de contacto), nuestro servidor de correo SMTP (envío de las consultas recibidas) y la API de Instagram de Meta (publicaciones públicas de la cuenta de EIP & Associates mostradas en Noticias). Este sitio no utiliza cookies publicitarias ni vende datos personales.",
         },
       ],
     },
@@ -932,7 +932,7 @@ export const TRANSLATIONS = {
         {
           title: "5. Technical Security Measures",
           content:
-            "We implement bank-grade SSL/TLS encryption for data transmission, secure SMTP server protection, Cloudflare security filtering, and database storage with restricted RLS security policies.",
+            "We implement bank-grade SSL/TLS encryption for data transmission, secure SMTP server protection, Vercel anti-bot filtering, and database storage with restricted RLS security policies.",
         },
         {
           title: "6. ARCO Rights (Access, Rectification, Cancellation, Opposition)",
@@ -951,7 +951,7 @@ export const TRANSLATIONS = {
         {
           title: "8. Other Technology Providers",
           content:
-            "To operate the website we use the following providers, which process data only as needed to provide their service: Vercel (website hosting), Supabase (database), Cloudflare Turnstile (anti-spam verification on the contact form), our SMTP mail server (delivery of the inquiries we receive) and Meta's Instagram API (public posts from the EIP & Associates account shown in News). This website does not use advertising cookies and does not sell personal data.",
+            "To operate the website we use the following providers, which process data only as needed to provide their service: Vercel (website hosting), Supabase (database), Vercel BotID (anti-spam verification on the contact form), our SMTP mail server (delivery of the inquiries we receive) and Meta's Instagram API (public posts from the EIP & Associates account shown in News). This website does not use advertising cookies and does not sell personal data.",
         },
       ],
     },

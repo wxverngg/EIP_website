@@ -18,10 +18,10 @@ if (!secret) {
 }
 ```
 
-### 1.2 Verificación de CAPTCHA / Bot Protection (Turnstile)
-- **REGLA**: La verificación de Cloudflare Turnstile en formularios públicos (como `/api/contact`) **es obligatoria**.
-- **PROHIBIDO**: Aceptar solicitudes donde `turnstileToken` sea nulo o esté ausente.
-- **ENTORNO**: En producción (`process.env.NODE_ENV === "production"`), si la API de verificación de Cloudflare falla por red/error interno, se debe aplicar **Fail-Closed** (`return false`). Solo se permite Fail-Open en entorno de desarrollo local.
+### 1.2 Verificación Anti-Bots (Vercel BotID)
+- **REGLA**: Todo formulario público (como `/api/contact`) **debe** verificar la solicitud con `checkBotId()` de `botid/server` antes de procesarla.
+- **REGLA**: Cada ruta que llame a `checkBotId()` debe estar registrada en `protect` dentro de `src/instrumentation-client.ts`; de lo contrario se bloquea a los usuarios reales.
+- **PROHIBIDO**: Procesar la solicitud cuando `isBot` sea `true`. Responder 403 (**Fail-Closed**).
 
 ---
 
@@ -33,7 +33,7 @@ if (!secret) {
 
 ### 2.2 Content-Security-Policy (CSP)
 - **PROHIBIDO**: Incluir `'unsafe-eval'` en la directiva `script-src` de CSP.
-- **REGLA**: Si se integra un servicio de terceros (Cloudflare Turnstile, Google Maps, Supabase), sus dominios oficiales deben registrarse explícitamente en todas las directivas CSP correspondientes (`script-src`, `connect-src`, `frame-src`).
+- **REGLA**: Si se integra un servicio de terceros (Google Maps, Supabase), sus dominios oficiales deben registrarse explícitamente en todas las directivas CSP correspondientes (`script-src`, `connect-src`, `frame-src`).
 
 ### 2.3 Diagnóstico y Manejo de Excepciones
 - **PROHIBIDO**: Bloques `catch (e) {}` o `catch (err) {}` vacíos que traguen excepciones silenciosamente.
@@ -65,7 +65,7 @@ if (!secret) {
 - **REGLA**: Usar la API estándar `new URL(req.url, base)`.
 
 ### 4.4 Prevención de Contaminación del Objeto Global `window`
-- **REGLA**: Si un componente React necesita registrar una función callback global en `window` (ej. scripts asíncronos), usar nombres namespaceados (ej. `window.__eip_onloadTurnstile`) y eliminar la propiedad en la función de limpieza del `useEffect`.
+- **REGLA**: Si un componente React necesita registrar una función callback global en `window` (ej. scripts asíncronos), usar nombres namespaceados (ej. `window.__eip_onloadWidget`) y eliminar la propiedad en la función de limpieza del `useEffect`.
 
 ---
 

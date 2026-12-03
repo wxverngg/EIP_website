@@ -6,7 +6,7 @@ Este repositorio cuenta con reglas estrictas de seguridad y calidad de código e
 
 1. **Seguridad en APIs y Crons (Fail-Closed)**:
    - Todo endpoint de sincronización o cron (`/api/cron/*`, `/api/*/sync`) **debe exigir** `CRON_SECRET`. Si falta la variable, responder 403 Forbidden.
-   - El CAPTCHA (Turnstile) en formularios de contacto es **obligatorio** (`turnstileToken` requerido en body; en producción es fail-closed).
+   - La protección anti-bots (Vercel BotID) en formularios de contacto es **obligatoria**: `checkBotId()` en el servidor y la ruta registrada en `src/instrumentation-client.ts`. Si `isBot` es true, responder 403 (fail-closed).
 
 2. **Seguridad en Red y Cabeceras**:
    - `rejectUnauthorized: process.env.NODE_ENV === "production"` para conexiones SMTP.

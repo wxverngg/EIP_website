@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer/Footer";
@@ -44,63 +44,10 @@ export default function ContactPage() {
     website: "", // Honeypot (debe permanecer vacío)
   });
 
-  const [turnstileToken, setTurnstileToken] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
-
-  // ─── Carga Dinámica de Cloudflare Turnstile ─────────────────────
-  useEffect(() => {
-    const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
-    if (!siteKey) {
-      console.error("[Turnstile] NEXT_PUBLIC_TURNSTILE_SITE_KEY no está configurada. El widget CAPTCHA no se renderizará.");
-      return;
-    }
-    // Nombre de callback namespaceado para evitar colisiones con otros scripts
-    const callbackName = "__eip_onloadTurnstile";
-    
-    // Función callback global declarada en window
-    (window as any)[callbackName] = () => {
-      if ((window as any).turnstile) {
-        try {
-          (window as any).turnstile.render("#turnstile-container", {
-            sitekey: siteKey,
-            theme: "dark",
-            callback: (token: string) => {
-              setTurnstileToken(token);
-            },
-            "expired-callback": () => {
-              setTurnstileToken("");
-            },
-            "error-callback": (code: string) => {
-              console.error("[Turnstile] Error del widget:", code);
-              setTurnstileToken("");
-            },
-          });
-        } catch (renderErr) {
-          console.error("[Turnstile] No se pudo renderizar el widget:", renderErr);
-        }
-      }
-    };
-
-    // Cargar script de Turnstile si no existe
-    if (!document.getElementById("cloudflare-turnstile-script")) {
-      const script = document.createElement("script");
-      script.id = "cloudflare-turnstile-script";
-      script.src = `https://challenges.cloudflare.com/turnstile/v0/api.js?onload=${callbackName}`;
-      script.async = true;
-      script.defer = true;
-      document.head.appendChild(script);
-    } else if ((window as any).turnstile) {
-      (window as any)[callbackName]();
-    }
-
-    // Cleanup al desmontar el componente
-    return () => {
-      delete (window as any)[callbackName];
-    };
-  }, []);
 
   // ─── Manejo de Cambios en Formulario ─────────────────────────────
   const handleChange = (
@@ -163,15 +110,6 @@ export default function ContactPage() {
       return;
     }
 
-    if (!turnstileToken) {
-      setErrorMessage(
-        language === "ES"
-          ? "Estamos completando la verificación de seguridad. Espere unos segundos y vuelva a enviar."
-          : "We are completing the security check. Please wait a few seconds and submit again."
-      );
-      return;
-    }
-
     setIsSubmitting(true);
 
     const finalSubject = isOtherSubject
@@ -187,7 +125,6 @@ export default function ContactPage() {
         body: JSON.stringify({
           ...formData,
           subject: finalSubject,
-          turnstileToken,
         }),
       });
 
@@ -227,16 +164,6 @@ export default function ContactPage() {
     } catch (err: any) {
       setErrorMessage(err.message || (language === "ES" ? "Ocurrió un error inesperado. Por favor intente más tarde." : "An unexpected error occurred. Please try again later."));
     } finally {
-      // Los tokens de Turnstile son de un solo uso: el servidor ya lo consumió (éxito o error),
-      // así que siempre se solicita uno nuevo para el siguiente envío.
-      setTurnstileToken("");
-      if ((window as any).turnstile) {
-        try {
-          (window as any).turnstile.reset("#turnstile-container");
-        } catch (resetErr) {
-          console.error("[Turnstile] No se pudo reiniciar el widget:", resetErr);
-        }
-      }
       setIsSubmitting(false);
     }
   };
@@ -647,10 +574,6 @@ export default function ContactPage() {
                 />
               </div>
 
-              {/* Cloudflare Turnstile Container (oculto visualmente, funcional en segundo plano) */}
-              <div style={{ position: 'absolute', overflow: 'hidden', height: 0, width: 0, opacity: 0, pointerEvents: 'none' }} aria-hidden="true">
-                <div id="turnstile-container"></div>
-              </div>
 
               {/* Checkbox Privacidad */}
               <div className="flex items-start gap-3 pt-2">
